@@ -1,0 +1,367 @@
+<!doctype html>
+<html lang="ru">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Новогодний ящик — письма из разных стран</title>
+<meta name="description" content="Новогодний ящик с письмами из разных стран. Нажмите на страну на карте и прочитайте письмо.">
+<meta name="theme-color" content="#070d18">
+
+<meta property="og:type" content="website">
+<meta property="og:title" content="Новогодний ящик — письма из разных стран">
+<meta property="og:description" content="Нажмите на страну на карте и прочитайте письмо, которое пришло оттуда.">
+
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Crect width='64' height='64' rx='14' fill='%230b1424'/%3E%3Cpath d='M32 8l4.6 12.2L49 21l-9.4 8.2L42.6 42 32 35.2 21.4 42l3-12.8L15 21l12.4-.8z' fill='%23e9b955'/%3E%3C/svg%3E">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:ital,wght@0,400;0,500;0,600;1,400&family=Manrope:wght@300;400;500;600&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="styles.css?v=45">
+<style>
+  /* критичные размеры: без них полоса истории схлопывается в ноль,
+     если браузер подхватил старый styles.css из кэша */
+  .story-stage { position: relative; height: clamp(190px, 27vw, 270px); }
+  .story .scene { position: absolute; inset: 0; opacity: 0; transition: opacity .8s ease; }
+  .story .scene.is-active { opacity: 1; }
+  .story .scene svg.bg { position: absolute; inset: 0; width: 100%; height: 100%; }
+  .story .actor-wrap { position: absolute; bottom: 8%; left: -16%; height: clamp(96px, 13vw, 132px); width: clamp(71px, 9.6vw, 98px); }
+  .story .actor-face { transform: scaleX(var(--face, 1)); }
+</style>
+</head>
+<body>
+
+<!-- ================= спрайт иконок ================= -->
+<svg width="0" height="0" aria-hidden="true" style="position:absolute;overflow:hidden">
+  <defs>
+    <symbol id="m-seal" viewBox="0 0 48 48">
+      <ellipse cx="11.5" cy="33" rx="4.6" ry="2.6" fill="currentColor" transform="rotate(-28 11.5 33)"/>
+      <ellipse cx="36.5" cy="33" rx="4.6" ry="2.6" fill="currentColor" transform="rotate(28 36.5 33)"/>
+      <path d="M24 43c-8.6 0-13.6-4.8-13.6-11.2 0-6.2 5.4-10.6 13.6-10.6s13.6 4.4 13.6 10.6C37.6 38.2 32.6 43 24 43z" fill="currentColor"/>
+      <circle cx="24" cy="15.5" r="8.6" fill="currentColor"/>
+      <ellipse cx="24" cy="19.6" rx="4.6" ry="3.2" fill="currentColor" opacity=".55"/>
+      <circle cx="20.9" cy="14.2" r="1.45" fill="#0a1220"/>
+      <circle cx="27.1" cy="14.2" r="1.45" fill="#0a1220"/>
+      <ellipse cx="24" cy="18.9" rx="1.5" ry="1.05" fill="#0a1220"/>
+      <path d="M18.2 20.6h-3.4M18.4 22.4l-3.2 1M29.8 20.6h3.4M29.6 22.4l3.2 1"
+            stroke="#0a1220" stroke-width=".95" stroke-linecap="round" opacity=".55"/>
+    </symbol>
+
+    <symbol id="m-skate" viewBox="0 0 48 48">
+      <path d="M13.4 11.6h8.4v13.1c0 2.5 1.8 4.1 4.3 4.1h6.4c2 0 3.4 1.4 3.4 3.2v2.6H13.4z" fill="currentColor"/>
+      <path d="M8.6 39.2h30.8" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" fill="none"/>
+      <path d="M16.4 39.2v-4.6M31.6 39.2v-4.6" stroke="currentColor" stroke-width="1.5" stroke-linecap="round"/>
+      <path d="M8.6 39.2c0-1.6 1.3-2.4 2.8-2.4" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" fill="none"/>
+      <path d="M15.2 15.2h6.4M15.2 18.6h6.4M15.2 22h5" stroke="#0a1220" stroke-width="1.15" stroke-linecap="round" opacity=".45"/>
+      <path d="M24.2 34.4h8.2" stroke="#0a1220" stroke-width="1.15" stroke-linecap="round" opacity=".35"/>
+    </symbol>
+
+    <symbol id="m-honey" viewBox="0 0 48 48">
+      <rect x="22.55" y="4.5" width="2.9" height="14.5" rx="1.45" fill="currentColor"/>
+      <ellipse cx="24" cy="21.4" rx="7.4" ry="2.7" fill="currentColor"/>
+      <ellipse cx="24" cy="26.4" rx="7.4" ry="2.7" fill="currentColor"/>
+      <ellipse cx="24" cy="31.2" rx="6.3" ry="2.35" fill="currentColor"/>
+      <ellipse cx="24" cy="35.4" rx="4.6" ry="1.8" fill="currentColor"/>
+      <circle cx="24" cy="40.4" r="2.3" fill="currentColor" opacity=".7"/>
+      <circle cx="24" cy="44.4" r="1.25" fill="currentColor" opacity=".45"/>
+    </symbol>
+
+    <!-- украшенная ёлка -->
+    <symbol id="m-tree" viewBox="0 0 120 200">
+      <rect x="54" y="168" width="12" height="26" rx="3" fill="#5a4632"/>
+      <path d="M60 6 L86 58 L34 58 Z" fill="#1c3a2e"/>
+      <path d="M60 40 L94 106 L26 106 Z" fill="#17352a"/>
+      <path d="M60 84 L102 156 L18 156 Z" fill="#122c23"/>
+      <path d="M60 6 L86 58 L34 58 Z" fill="none" stroke="#2f5c47" stroke-width="1.4"/>
+      <path d="M60 40 L94 106 L26 106 Z" fill="none" stroke="#2f5c47" stroke-width="1.4"/>
+      <path d="M60 84 L102 156 L18 156 Z" fill="none" stroke="#2f5c47" stroke-width="1.4"/>
+      <g class="tree-lights">
+        <circle cx="60" cy="40" r="3.2" fill="#f6d27a"/>
+        <circle cx="42" cy="80" r="3.6" fill="#e8695c"/>
+        <circle cx="78" cy="74" r="3.2" fill="#8fcbe8"/>
+        <circle cx="60" cy="112" r="3.6" fill="#f6d27a"/>
+        <circle cx="34" cy="132" r="3.2" fill="#8fcbe8"/>
+        <circle cx="88" cy="128" r="3.6" fill="#e8695c"/>
+        <circle cx="52" cy="146" r="3" fill="#f6d27a"/>
+        <circle cx="72" cy="150" r="3" fill="#e8695c"/>
+      </g>
+      <path d="M60 2l3 7 7 .8-5.2 4.4 1.5 7-6.3-3.8-6.3 3.8 1.5-7L50 9.8l7-.8z" fill="#f6d27a"/>
+    </symbol>
+
+    <!-- ёлочный шар -->
+    <symbol id="m-bauble" viewBox="0 0 40 60">
+      <path d="M20 0v9" stroke="#6b5f4a" stroke-width="1.4"/>
+      <rect x="16.6" y="7.4" width="6.8" height="4.2" rx="1.6" fill="#b9975b"/>
+      <circle cx="20" cy="34" r="17" fill="currentColor"/>
+      <ellipse cx="14" cy="26" rx="4.6" ry="3.4" fill="#fff" opacity=".33" transform="rotate(-28 14 26)"/>
+      <path d="M8 41a17 17 0 0 0 24 0" fill="#000" opacity=".14"/>
+    </symbol>
+  </defs>
+</svg>
+
+<canvas id="snow" aria-hidden="true"></canvas>
+<canvas id="sparkles" aria-hidden="true"></canvas>
+<div class="vignette" aria-hidden="true"></div>
+
+<!-- ================= гирлянда ================= -->
+<div class="garland" aria-hidden="true">
+  <svg viewBox="0 0 1400 150" preserveAspectRatio="none">
+    <path id="garlandWire" d="M-10,14 C140,86 300,4 460,54 C620,104 780,10 940,58 C1100,106 1260,22 1410,48"
+          fill="none" stroke="#243247" stroke-width="1.6"/>
+    <g id="garlandBulbs"></g>
+  </svg>
+</div>
+
+<!-- висящие шары -->
+<div class="baubles" aria-hidden="true">
+  <svg class="bauble b1 motif-bauble" viewBox="0 0 40 60"><use href="#m-bauble"/></svg>
+  <svg class="bauble b2 motif-bauble" viewBox="0 0 40 60"><use href="#m-bauble"/></svg>
+  <svg class="bauble b3 motif-bauble" viewBox="0 0 40 60"><use href="#m-bauble"/></svg>
+</div>
+
+<header class="hero">
+  <div class="langs" role="group" aria-label="Язык / Language">
+    <button type="button" class="lang-btn is-active" data-lang="ru">RU</button>
+    <button type="button" class="lang-btn" data-lang="en">EN</button>
+  </div>
+
+  <div class="hero-inner">
+    <div class="crest" aria-hidden="true">
+      <svg viewBox="0 0 64 64" width="42" height="42">
+        <path d="M32 4l5.4 14.4L52 19l-11 9.6 3.6 15L32 35.6 19.4 43.6 23 28.6 12 19l14.6-.6z"
+              fill="none" stroke="currentColor" stroke-width="1.9" stroke-linejoin="round"/>
+        <path d="M20 48l12 8 12-8" fill="none" stroke="currentColor" stroke-width="1.9"
+              stroke-linecap="round" stroke-linejoin="round" opacity=".7"/>
+      </svg>
+    </div>
+
+    <p class="kicker" id="tKicker">зимняя почта</p>
+    <h1 id="tTitle">Новогодний ящик</h1>
+    <p class="lede" id="tLede">Письма из разных стран — поздравления, новости, маленькие истории.<br>
+      Выберите страну на карте и откройте конверт.</p>
+
+    <div class="hero-tree" aria-hidden="true">
+      <svg viewBox="0 0 120 200"><use href="#m-tree"/></svg>
+    </div>
+
+    <div class="countdown" id="countdown">
+      <div class="cd-unit"><strong id="cdDays">00</strong><span id="cdDaysLabel">дней</span></div>
+      <div class="cd-unit"><strong id="cdHours">00</strong><span id="cdHoursLabel">часов</span></div>
+      <div class="cd-unit"><strong id="cdMins">00</strong><span id="cdMinsLabel">минут</span></div>
+      <div class="cd-unit"><strong id="cdSecs">00</strong><span id="cdSecsLabel">секунд</span></div>
+    </div>
+
+    <div class="motif-strip" aria-hidden="true">
+      <svg class="motif motif-seal"><use href="#m-seal"/></svg>
+      <svg class="motif motif-skate"><use href="#m-skate"/></svg>
+      <svg class="motif motif-honey"><use href="#m-honey"/></svg>
+    </div>
+  </div>
+</header>
+
+<main class="stage">
+
+  <div class="stage-deco" aria-hidden="true">
+    <svg class="deco-tree deco-tree-left"><use href="#m-tree"/></svg>
+    <svg class="deco-tree deco-tree-right"><use href="#m-tree"/></svg>
+  </div>
+
+  <div class="toolbar">
+    <div class="stats" id="stats" aria-live="polite"></div>
+
+    <div class="tools">
+      <button type="button" class="add-btn" id="addBtn">
+        <svg viewBox="0 0 24 24" width="15" height="15" aria-hidden="true">
+          <path d="M12 5v14M5 12h14" stroke="currentColor" stroke-width="2" stroke-linecap="round"/>
+        </svg>
+        <span id="tAdd">Добавить письмо</span>
+        <span class="add-ext" id="tAddExt" hidden aria-hidden="true">↗</span>
+      </button>
+
+      <div class="switcher" role="group" id="viewSwitch">
+        <button type="button" class="sw-btn is-active" data-view="map" aria-pressed="true" id="btnMap">Карта</button>
+        <button type="button" class="sw-btn" data-view="list" aria-pressed="false" id="btnList">Списком</button>
+      </div>
+
+      <div class="settings">
+        <button type="button" class="settings-btn" id="settingsBtn" aria-expanded="false" aria-controls="settingsPanel" aria-label="Настройки вида">
+          <svg viewBox="0 0 24 24" width="17" height="17" aria-hidden="true">
+            <path d="M4 8h16M4 16h16" stroke="currentColor" stroke-width="1.6" stroke-linecap="round"/>
+            <circle cx="9" cy="8" r="2.4" fill="currentColor"/>
+            <circle cx="15" cy="16" r="2.4" fill="currentColor"/>
+          </svg>
+        </button>
+
+        <div class="settings-panel" id="settingsPanel" hidden>
+          <p class="sp-title" id="spDeco">Украшения</p>
+          <label class="sp-check"><input type="checkbox" data-motif="seal" checked>
+            <svg class="motif motif-seal" aria-hidden="true"><use href="#m-seal"/></svg>
+            <span data-motif-label="seal">тюленьчики</span>
+          </label>
+          <label class="sp-check"><input type="checkbox" data-motif="skate" checked>
+            <svg class="motif motif-skate" aria-hidden="true"><use href="#m-skate"/></svg>
+            <span data-motif-label="skate">коньки</span>
+          </label>
+          <label class="sp-check"><input type="checkbox" data-motif="honey" checked>
+            <svg class="motif motif-honey" aria-hidden="true"><use href="#m-honey"/></svg>
+            <span data-motif-label="honey">мёд</span>
+          </label>
+          <label class="sp-check"><input type="checkbox" data-motif="bauble" checked>
+            <svg class="motif motif-bauble" aria-hidden="true"><use href="#m-bauble"/></svg>
+            <span data-motif-label="bauble">шары и ёлки</span>
+          </label>
+
+          <p class="sp-title" id="spSound">Звук</p>
+          <label class="sp-check"><input type="checkbox" id="autoplayChk" checked>
+            <span id="tAutoplay">включать музыку письма</span>
+          </label>
+
+          <p class="sp-title" id="spAccent">Цвет</p>
+          <div class="sp-swatches" id="spSwatches">
+            <button type="button" class="swatch is-active" data-accent="gold" title="золото" aria-label="золото"></button>
+            <button type="button" class="swatch" data-accent="ice" title="лёд" aria-label="лёд"></button>
+            <button type="button" class="swatch" data-accent="pine" title="хвоя" aria-label="хвоя"></button>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <section class="map-wrap" id="viewMap">
+    <svg id="map" role="img" aria-label="Карта мира с письмами по странам" preserveAspectRatio="xMidYMid meet"></svg>
+    <div class="map-hint" id="tHint">нажмите на светящуюся точку</div>
+  </section>
+
+  <section class="list-wrap" id="viewList" hidden>
+    <ul class="country-list" id="countryList"></ul>
+    <p class="empty-note" id="emptyNote" hidden>Пока ни одного письма. Ящик ждёт вашего первого конверта.</p>
+  </section>
+
+</main>
+
+<section class="story" id="story"></section>
+
+<footer class="foot">
+  <svg class="foot-tree motif-bauble" aria-hidden="true"><use href="#m-tree"/></svg>
+  <div class="motif-strip foot-strip" aria-hidden="true">
+    <svg class="motif motif-seal"><use href="#m-seal"/></svg>
+    <svg class="motif motif-skate"><use href="#m-skate"/></svg>
+    <svg class="motif motif-honey"><use href="#m-honey"/></svg>
+    <svg class="motif motif-bauble"><use href="#m-bauble"/></svg>
+  </div>
+  <p id="tFoot">Сделано вручную. Снежинки настоящие <span class="tick" aria-hidden="true">✳</span></p>
+</footer>
+
+<div class="tooltip" id="tooltip" role="status" aria-live="polite"></div>
+<div class="toast" id="toast" role="status" aria-live="polite"></div>
+
+<!-- ================= письмо ================= -->
+<div class="overlay" id="overlay" hidden>
+  <div class="letter-card" role="dialog" aria-modal="true" aria-labelledby="letterPlace">
+    <button type="button" class="close-btn" id="closeBtn" aria-label="Закрыть письмо">
+      <svg viewBox="0 0 24 24" width="18" height="18" aria-hidden="true">
+        <path d="M6 6 L18 18 M18 6 L6 18" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round"/>
+      </svg>
+    </button>
+
+    <div class="letter-head">
+      <p class="place" id="letterPlace">Страна</p>
+      <p class="meta" id="letterMeta">Автор · дата</p>
+      <span class="head-rule" aria-hidden="true"></span>
+    </div>
+
+    <div class="letter-scroll">
+      <h2 class="letter-title" id="letterTitle"></h2>
+      <div class="letter-body" id="letterBody"></div>
+      <p class="signature" id="letterSign"></p>
+    </div>
+
+    <div class="audio-row" id="audioRow" hidden>
+      <button type="button" class="audio-btn" id="audioBtn" aria-label="Слушать">
+        <svg viewBox="0 0 24 24" width="15" height="15" aria-hidden="true" class="ico-play">
+          <path d="M8 5.5 L18 12 L8 18.5 Z" fill="currentColor"/>
+        </svg>
+        <svg viewBox="0 0 24 24" width="15" height="15" aria-hidden="true" class="ico-pause" hidden>
+          <path d="M8.5 5.5h2.6v13H8.5zM13 5.5h2.6v13H13z" fill="currentColor"/>
+        </svg>
+      </button>
+      <div class="audio-meta">
+        <span class="audio-title" id="audioTitle"></span>
+        <span class="audio-bar"><i id="audioFill"></i></span>
+      </div>
+      <span class="audio-eq" aria-hidden="true"><i></i><i></i><i></i></span>
+    </div>
+
+    <div class="letter-nav" id="letterNav" hidden>
+      <button type="button" class="nav-btn" id="prevBtn" aria-label="Предыдущее письмо">←</button>
+      <span class="nav-count" id="navCount">1 / 1</span>
+      <button type="button" class="nav-btn" id="nextBtn" aria-label="Следующее письмо">→</button>
+    </div>
+
+    <div class="own-row" id="ownRow" hidden>
+      <span id="ownNote">Это ваше письмо, сохранённое на этом устройстве</span>
+      <button type="button" class="own-del" id="ownDel">удалить</button>
+    </div>
+  </div>
+</div>
+
+<!-- ================= форма нового письма ================= -->
+<div class="overlay" id="formOverlay" hidden>
+  <form class="form-card" id="letterForm" novalidate>
+    <button type="button" class="close-btn" id="formCloseBtn" aria-label="Закрыть форму">
+      <svg viewBox="0 0 24 24" width="18" height="18" aria-hidden="true">
+        <path d="M6 6 L18 18 M18 6 L6 18" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round"/>
+      </svg>
+    </button>
+
+    <h2 class="form-title" id="tFormTitle">Письмо в ящик</h2>
+    <p class="form-sub" id="tFormSub">Напишите несколько строк. Письмо появится на карте.</p>
+
+    <p class="gf-note" id="gfNote" hidden>
+      <button type="button" class="gf-link" id="gfOpen"></button>
+    </p>
+
+    <div class="form-grid">
+      <label class="fld">
+        <span id="tFCountry">Страна</span>
+        <select name="country" id="fCountry" required></select>
+      </label>
+      <label class="fld">
+        <span id="tFCity">Город</span>
+        <input type="text" name="city" id="fCity" maxlength="60" autocomplete="off">
+      </label>
+    </div>
+
+    <label class="fld">
+      <span id="tFAuthor">От кого</span>
+      <input type="text" name="author" id="fAuthor" maxlength="60" autocomplete="off">
+    </label>
+
+    <label class="fld">
+      <span id="tFTitle">Заголовок</span>
+      <input type="text" name="title" id="fTitle" maxlength="90" autocomplete="off">
+    </label>
+
+    <label class="fld">
+      <span id="tFText">Текст письма</span>
+      <textarea name="text" id="fText" rows="6" maxlength="4000" required></textarea>
+    </label>
+
+    <input type="text" name="_gotcha" id="fGotcha" class="hp" tabindex="-1" autocomplete="off" aria-hidden="true">
+
+    <div class="form-foot">
+      <button type="submit" class="submit-btn" id="fSubmit">Отправить</button>
+      <p class="form-status" id="formStatus" role="status"></p>
+    </div>
+  </form>
+</div>
+
+<noscript>
+  <p style="padding:2rem;text-align:center;color:#f5ecd7">Для просмотра писем нужен JavaScript.</p>
+</noscript>
+
+<script src="config.js?v=45"></script>
+<script src="world.js?v=45"></script>
+<script src="letters.js?v=45"></script>
+<script src="app.js?v=45"></script>
+<script src="skater.js?v=45"></script>
+</body>
+</html>
